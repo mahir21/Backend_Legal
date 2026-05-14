@@ -1,1 +1,3 @@
-# Backend_Legal
+# Backend For LegalAnchor
+
+This is the backend for LegalAnchor.
