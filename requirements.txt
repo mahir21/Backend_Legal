@@ -1,0 +1,29 @@
+# Web framework
+fastapi==0.109.2
+uvicorn[standard]==0.27.1
+
+# Environment variables
+python-dotenv==1.0.1
+
+# Database
+psycopg2-binary==2.9.9
+
+# PDF reading
+pdfplumber==0.10.3
+pypdf==4.0.2
+
+# AI — OpenAI (swap key for Azure OpenAI endpoint if needed)
+openai==1.12.0
+
+# File uploads
+python-multipart==0.0.9
+
+# Unique IDs
+uuid==1.30
+
+# HTTP requests (for calendar APIs)
+httpx==0.26.0
+
+# Data validation (FastAPI uses this automatically)
+pydantic==2.6.1
+pydantic-settings==2.2.1
