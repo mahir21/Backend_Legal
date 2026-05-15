@@ -12,14 +12,13 @@ class Settings(BaseSettings):
     port: int = 8000
     frontend_url: str = "http://localhost:3000"
 
-    # OpenAI (standard)
-    openai_api_key: str = ""
-    openai_model: str = "gpt-4o"
+    # Azure Document Intelligence (PDF extraction)
+    azure_document_intelligence_endpoint: str = ""
+    azure_document_intelligence_key: str = ""
 
-    # Azure OpenAI (optional — leave blank if using standard OpenAI)
-    azure_openai_key: str = ""
-    azure_openai_endpoint: str = ""
-    azure_openai_deployment: str = ""
+    # Azure Blob Storage (PDF file storage)
+    azure_storage_connection_string: str = ""
+    azure_storage_container_name: str = "pdf-files"
 
     # Database
     database_url: str = "postgresql://postgres:password@localhost:5432/anchorlex"

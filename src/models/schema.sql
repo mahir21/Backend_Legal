@@ -19,9 +19,13 @@ CREATE TABLE IF NOT EXISTS uploads (
     id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id     UUID REFERENCES users(id) ON DELETE CASCADE,
     file_name   TEXT,
+    blob_url    TEXT,
     processed   BOOLEAN DEFAULT FALSE,
     created_at  TIMESTAMP DEFAULT NOW()
 );
+
+-- If upgrading an existing database, run this once:
+-- ALTER TABLE uploads ADD COLUMN IF NOT EXISTS blob_url TEXT;
 
 CREATE TABLE IF NOT EXISTS deadlines (
     id                   UUID PRIMARY KEY DEFAULT gen_random_uuid(),

@@ -15,10 +15,18 @@ class Deadline(BaseModel):
     synced_to_calendar: bool = False
 
 
+class CourtHearing(BaseModel):
+    event: str
+    date: str
+    time: str
+    location: str
+
+
 class ExtractResponse(BaseModel):
     success: bool
     file_name: str
-    deadlines: list[Deadline]
+    blob_url: str
+    hearings: list[CourtHearing]
 
 
 class SaveDeadlinesRequest(BaseModel):

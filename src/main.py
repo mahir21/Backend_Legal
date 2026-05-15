@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from src.config import settings
 
 # Import all route modules
-from src.routes import extract, deadlines, calendar, auth
+from src.routes import extract
 
 app = FastAPI(
     title="AnchorLex API",
@@ -20,7 +20,6 @@ app = FastAPI(
 )
 
 # ── CORS ──────────────────────────────────────────────────────────────
-# Allows the frontend (localhost:3000 or Vercel) to call this backend.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[settings.frontend_url],
@@ -30,10 +29,7 @@ app.add_middleware(
 )
 
 # ── Routes ────────────────────────────────────────────────────────────
-app.include_router(auth.router,      prefix="/auth",     tags=["Auth"])
-app.include_router(extract.router,   prefix="/extract",  tags=["Extract"])
-app.include_router(deadlines.router, prefix="/deadlines",tags=["Deadlines"])
-app.include_router(calendar.router,  prefix="/calendar", tags=["Calendar"])
+app.include_router(extract.router, prefix="/extract", tags=["Extract"])
 
 
 # ── Health check ──────────────────────────────────────────────────────

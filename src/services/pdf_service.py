@@ -1,42 +1,60 @@
 # pdf_service.py
-# Reads a PDF file (as bytes) and returns the raw text inside it.
-# pdfplumber is better than pypdf for complex court order layouts.
+# Sends PDF bytes to Azure Document Intelligence (prebuilt-read model)
+# and returns all extracted text as a single string.
 
-import pdfplumber
-import io
+from azure.ai.documentintelligence import DocumentIntelligenceClient
+from azure.core.credentials import AzureKeyCredential
 from fastapi import HTTPException
+from src.config import settings
 
 
 class PDFService:
-    @staticmethod
-    def extract_text(file_bytes: bytes) -> str:
+    def __init__(self):
+        self._client = None
+
+    @property
+    def client(self) -> DocumentIntelligenceClient:
+        if self._client is None:
+            self._client = DocumentIntelligenceClient(
+                endpoint=settings.azure_document_intelligence_endpoint,
+                credential=AzureKeyCredential(settings.azure_document_intelligence_key),
+            )
+        return self._client
+
+    def extract_text(self, file_bytes: bytes) -> str:
         """
-        Takes raw PDF bytes, returns all text as a single string.
-        Raises HTTPException if the file is not a valid PDF.
+        Sends raw PDF bytes to Azure Document Intelligence.
+        Returns all page text joined as a single string.
+        Raises HTTPException on failure or empty document.
         """
         try:
-            with pdfplumber.open(io.BytesIO(file_bytes)) as pdf:
-                pages = []
-                for page in pdf.pages:
-                    text = page.extract_text()
-                    if text:
-                        pages.append(text)
+            poller = self.client.begin_analyze_document(
+                model_id="prebuilt-read",
+                body=file_bytes,
+                content_type="application/octet-stream",
+            )
+            result = poller.result()
 
-                if not pages:
-                    raise HTTPException(
-                        status_code=400,
-                        detail="PDF appears to be empty or image-only. "
-                               "Please upload a text-based PDF.",
-                    )
+            pages_text = []
+            for page in result.pages or []:
+                lines = [line.content for line in (page.lines or [])]
+                if lines:
+                    pages_text.append("\n".join(lines))
 
-                return "\n\n".join(pages)
+            if not pages_text:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Document appears to be empty or unreadable by Azure Document Intelligence.",
+                )
+
+            return "\n\n".join(pages_text)
 
         except HTTPException:
             raise
         except Exception as e:
             raise HTTPException(
                 status_code=400,
-                detail=f"Failed to read PDF: {str(e)}",
+                detail=f"Azure Document Intelligence failed: {str(e)}",
             )
 
 

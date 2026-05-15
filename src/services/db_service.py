@@ -26,18 +26,18 @@ def get_connection():
 
 class DBService:
     @staticmethod
-    def save_upload(user_id: str, file_name: str) -> dict:
-        """Record that a user uploaded a PDF."""
+    def save_upload(user_id: str, file_name: str, blob_url: str = "") -> dict:
+        """Record that a user uploaded a PDF, including the Azure Blob Storage URL."""
         conn = get_connection()
         try:
             with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
                 cur.execute(
                     """
-                    INSERT INTO uploads (user_id, file_name, processed)
-                    VALUES (%s, %s, true)
+                    INSERT INTO uploads (user_id, file_name, blob_url, processed)
+                    VALUES (%s, %s, %s, true)
                     RETURNING id
                     """,
-                    (user_id, file_name),
+                    (user_id, file_name, blob_url),
                 )
                 result = cur.fetchone()
                 conn.commit()
